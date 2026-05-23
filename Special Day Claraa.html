@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Happy Birthday 🎂</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@400;600;700;800;900&family=Dancing+Script:wght@700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --accent:#ff6b9d;
+  --purple:#a78bfa;
+  --gold:#ffd700;
+  --dark:#2d1b4e;
+}
+body{
+  overflow:hidden;
+  font-family:'Nunito',sans-serif;
+  background:#0a0a1a;
+  width:100vw;height:100vh;
+  user-select:none;
+  cursor:pointer;
+}
+canvas{position:fixed;inset:0;pointer-events:none;}
+#bg-canvas{z-index:0}
+#fx-canvas{z-index:2}
+.scene{
+  position:fixed;inset:0;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  z-index:1;
+  opacity:0;pointer-events:none;
+  transition:opacity 0s;
+  padding:24px;
+}
+.scene.active{opacity:1;pointer-events:all;}
+#progress-bar{
+  position:fixed;top:0;left:0;right:0;
+  z-index:100;
+  display:flex;gap:4px;padding:10px 14px 0;
+}
+.prog-seg{
+  flex:1;height:3px;
+  background:rgba(255,255,255,0.25);
+  border-radius:3px;overflow:hidden;
+}
+.prog-fill{
+  height:100%;width:0%;
+  background:white;
+  border-radius:3px;
+  transition:width 0.15s linear;
+}
+.prog-fill.done{width:100%!important;transition:none;}
+#hint{
+  position:fixed;bottom:24px;left:50%;
+  transform:translateX(-50%);
+  z-index:100;
+  font-size:0.8rem;font-weight:700;
+  color:rgba(255,255,255,0.6);
+  letter-spacing:1px;
+  animation:hint-pulse 1.5s ease-in-out infinite;
+  pointer-events:none;
+}
+@keyframes hint-pulse{
+  0%,100%{opacity:0.4;transform:translateX(-50%) translateY(0)}
+  50%{opacity:1;transform:translateX(-50%) translateY(-4px)}
+}
+#s1{background:linear-gradient(135deg,#0a0a1a 0%,#1a0a2e 100%);}
+.s1-emoji-rain{
+  position:absolute;inset:0;pointer-events:none;
+  overflow:hidden;
+}
+.rain-drop{
+  position:absolute;top:-60px;
+  animation:drop-fall linear infinite;
+  font-size:1.6rem;opacity:0;
+}
+@keyframes drop-fall{
+  0%  {transform:translateY(0) rotate(0deg);opacity:0}
+  10% {opacity:0.7}
+  90% {opacity:0.7}
+  100%{transform:translateY(110vh) rotate(360deg);opacity:0}
+}
+.s1-center{text-align:center;}
+.s1-from{
+  font-size:0.85rem;color:rgba(255,255,255,0.5);
+  letter-spacing:3px;text-transform:uppercase;
+  font-weight:700;margin-bottom:12px;
+}
+.s1-title{
+  font-family:'Pacifico',cursive;
+  font-size:clamp(2.4rem,8vw,4rem);
+  color:white;
+  text-shadow:0 0 40px rgba(255,107,157,0.8),0 0 80px rgba(167,139,250,0.4);
+  line-height:1.2;
+}
+.s1-sub{
+  font-size:1.1rem;color:rgba(255,255,255,0.6);
+  margin-top:16px;font-weight:600;
+}
+.s1-tap{
+  margin-top:32px;
+  font-size:0.8rem;letter-spacing:2px;
+  color:rgba(255,255,255,0.4);font-weight:700;
+  animation:hint-pulse 1.5s ease-in-out infinite;
+}
+.s1-center>*{
+  opacity:0;transform:translateY(30px);
+}
+#s1.animate .s1-from{animation:slide-up 0.6s 0.1s forwards}
+#s1.animate .s1-title{animation:slide-up 0.7s 0.35s forwards}
+#s1.animate .s1-sub{animation:slide-up 0.6s 0.65s forwards}
+#s1.animate .s1-tap{animation:slide-up 0.6s 0.9s forwards,hint-pulse 1.5s 1.5s ease-in-out infinite}
+@keyframes slide-up{
+  to{opacity:1;transform:translateY(0)}
+}
+#s2{
+  background:linear-gradient(160deg,#1a0a2e 0%,#2d1458 50%,#0d1f40 100%);
+}
+.s2-inner{display:flex;flex-direction:column;align-items:center;gap:20px;}
+.photo-orbit{
+  position:relative;width:220px;height:220px;
+}
+.orbit-ring{ display:none; }
+.orbit-dot { display:none; }
+.photo-glow-ring{
+  position:absolute;inset:0;border-radius:50%;
+  background:linear-gradient(145deg,#ff6b9d,#a78bfa,#67e8f9);
+  padding:4px;
+  box-shadow:0 0 32px rgba(255,107,157,0.35), 0 0 64px rgba(167,139,250,0.2);
+}
+.photo-glow-inner{
+  width:100%;height:100%;
+  border-radius:50%;
+  background:#1a0a2e;
+  padding:4px;
+}
+.photo-img-wrap{
+  width:100%;height:100%;
+  border-radius:50%;overflow:hidden;
+  background:linear-gradient(135deg,#ff9a9e,#fecfef);
+  display:flex;align-items:center;justify-content:center;
+}
+.photo-img-wrap img{width:100%;height:100%;object-fit:cover}
+.photo-placeholder-inner{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+}
+.photo-placeholder-inner span:first-child{font-size:3rem}
+.photo-placeholder-inner span:last-child{
+  font-size:0.65rem;color:#b05e3b;font-weight:800;letter-spacing:1px;
+}
+.s2-name{
+  font-family:'Pacifico',cursive;
+  font-size:clamp(1.8rem,6vw,2.8rem);
+  color:white;text-align:center;
+  text-shadow:0 0 30px rgba(255,107,157,0.6);
+}
+.s2-tagline{
+  font-size:1rem;color:rgba(255,255,255,0.6);
+  font-weight:700;text-align:center;
+}
+.s2-stickers{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+.s2-stk{
+  position:absolute;font-size:1.4rem;
+  animation:float-gentle ease-in-out infinite alternate;
+}
+@keyframes float-gentle{
+  from{transform:translateY(0) rotate(-5deg)}
+  to  {transform:translateY(-12px) rotate(5deg)}
+}
+#s2.animate .s2-inner>*{
+  opacity:0;transform:scale(0.6);
+  animation:pop-in 0.6s cubic-bezier(0.34,1.56,0.64,1) forwards;
+}
+#s2.animate .s2-inner>:nth-child(1){animation-delay:0.1s}
+#s2.animate .s2-inner>:nth-child(2){animation-delay:0.35s}
+#s2.animate .s2-inner>:nth-child(3){animation-delay:0.55s}
+@keyframes pop-in{to{opacity:1;transform:scale(1)}}
+#s3{
+  background:linear-gradient(135deg,#0d1f40 0%,#1a2f60 50%,#0a1020 100%);
+}
+.s3-inner{
+  max-width:380px;width:100%;
+  display:flex;flex-direction:column;
+  align-items:center;gap:16px;
+}
+.s3-icon{font-size:3rem;animation:bounce-icon 1s ease-in-out infinite alternate;}
+@keyframes bounce-icon{
+  from{transform:translateY(0) scale(1)}
+  to  {transform:translateY(-8px) scale(1.1)}
+}
+.s3-card{
+  background:rgba(255,255,255,0.07);
+  border:1px solid rgba(255,255,255,0.15);
+  border-radius:24px;padding:24px 22px;
+  width:100%;
+  backdrop-filter:blur(10px);
+}
+.s3-label{
+  font-size:0.75rem;color:var(--accent);
+  letter-spacing:2px;font-weight:800;
+  text-transform:uppercase;margin-bottom:12px;
+}
+.s3-text{
+  font-size:1rem;color:rgba(255,255,255,0.9);
+  line-height:1.8;font-weight:600;
+  white-space:pre-line;min-height:120px;
+}
+.cursor{
+  display:inline-block;width:2px;height:1.1em;
+  background:var(--accent);vertical-align:middle;
+  margin-left:2px;animation:blink 0.7s step-end infinite;
+}
+@keyframes blink{50%{opacity:0}}
+.s3-sig{
+  font-family:'Dancing Script',cursive;
+  font-size:1.3rem;color:rgba(255,255,255,0.5);
+  text-align:right;margin-top:10px;
+}
+#s3.animate .s3-inner>*{
+  opacity:0;transform:translateX(-20px);
+  animation:slide-right 0.5s forwards;
+}
+#s3.animate .s3-inner>:nth-child(1){animation-delay:0.05s}
+#s3.animate .s3-inner>:nth-child(2){animation-delay:0.2s}
+@keyframes slide-right{to{opacity:1;transform:translateX(0)}}
+#s4{
+  background:linear-gradient(160deg,#1a0030 0%,#2d004d 40%,#0a1020 100%);
+}
+.s4-title{
+  font-family:'Pacifico',cursive;
+  font-size:clamp(1.4rem,5vw,2rem);
+  color:white;text-align:center;
+  margin-bottom:20px;
+  text-shadow:0 0 20px rgba(255,107,157,0.5);
+}
+.wishes-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;max-width:400px;width:100%;
+}
+.wish-card{
+  background:rgba(255,255,255,0.07);
+  border:1px solid rgba(255,255,255,0.12);
+  border-radius:20px;padding:16px 14px;
+  text-align:center;
+  opacity:0;transform:translateY(30px) scale(0.85);
+  transition:transform 0.2s,background 0.2s;
+}
+.wish-card:hover{background:rgba(255,255,255,0.13);transform:scale(1.04)!important;}
+.wish-card.show{animation:card-pop 0.5s cubic-bezier(0.34,1.56,0.64,1) forwards}
+@keyframes card-pop{to{opacity:1;transform:translateY(0) scale(1)}}
+.wish-emoji{font-size:1.8rem;margin-bottom:6px;}
+.wish-text{font-size:0.8rem;color:rgba(255,255,255,0.75);font-weight:700;line-height:1.4;}
+#s5{
+  background:radial-gradient(circle at 50% 40%,#3d1060 0%,#0a0a1a 70%);
+}
+.s5-inner{text-align:center;}
+.s5-emoji-big{
+  font-size:5rem;
+  animation:spin-bounce 1s cubic-bezier(0.34,1.56,0.64,1) both;
+  display:block;margin-bottom:16px;
+}
+@keyframes spin-bounce{
+  from{transform:scale(0) rotate(-180deg);opacity:0}
+  to  {transform:scale(1) rotate(0deg);opacity:1}
+}
+.s5-title{
+  font-family:'Pacifico',cursive;
+  font-size:clamp(1.8rem,7vw,3.2rem);
+  background:linear-gradient(135deg,#ff6b9d,#ffd700,#a78bfa);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  line-height:1.2;margin-bottom:12px;
+}
+.s5-sub{
+  font-size:1rem;color:rgba(255,255,255,0.65);
+  font-weight:700;margin-bottom:28px;line-height:1.6;
+}
+.s5-btn{
+  background:linear-gradient(135deg,#ff6b9d,#a78bfa);
+  border:none;border-radius:50px;
+  padding:14px 32px;
+  color:white;font-family:'Nunito',sans-serif;
+  font-weight:900;font-size:1rem;cursor:pointer;
+  box-shadow:0 8px 24px rgba(255,107,157,0.4);
+  transition:transform 0.15s,box-shadow 0.15s;
+  letter-spacing:0.5px;
+}
+.s5-btn:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(255,107,157,0.55)}
+.s5-btn:active{transform:scale(0.95)}
+#s5.animate .s5-inner>*{
+  opacity:0;transform:translateY(20px);
+  animation:slide-up 0.6s forwards;
+}
+#s5.animate .s5-emoji-big{animation:spin-bounce 0.8s 0.1s cubic-bezier(0.34,1.56,0.64,1) both}
+#s5.animate .s5-title{animation:slide-up 0.6s 0.4s forwards}
+#s5.animate .s5-sub  {animation:slide-up 0.6s 0.6s forwards}
+#s5.animate .s5-btn  {animation:slide-up 0.6s 0.8s forwards}
+#toast{
+  position:fixed;bottom:28px;left:50%;
+  transform:translateX(-50%) translateY(60px);
+  background:rgba(255,255,255,0.15);
+  backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,0.2);
+  color:white;padding:10px 24px;
+  border-radius:50px;font-weight:800;
+  font-size:0.85rem;z-index:200;
+  transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1),opacity 0.4s;
+  opacity:0;pointer-events:none;
+}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.ripple{
+  position:fixed;border-radius:50%;
+  background:rgba(255,255,255,0.15);
+  pointer-events:none;z-index:99;
+  transform:scale(0);animation:ripple-out 0.5s ease-out forwards;
+}
+@keyframes ripple-out{
+  to{transform:scale(4);opacity:0}
+}
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+<canvas id="bg-canvas"></canvas>
+<canvas id="fx-canvas"></canvas>
+<div id="hint">✨ TAP UNTUK LANJUT ✨</div>
+
+<div class="scene" id="s1">
+  <div class="s1-emoji-rain" id="rain-container"></div>
+  <div class="s1-center">
+    <div class="s1-from">🌸 Ada sesuatu untukmu 🌸</div>
+    <div class="s1-title">Happy<br>Birthday! 🎂</div>
+    <div class="s1-sub">Kamu dapat hadiah spesial hari ini 🎁</div>
+    <div class="s1-tap">TAP DI MANA SAJA UNTUK LANJUT →</div>
+  </div>
+</div>
+
+<div class="scene" id="s2">
+  <div class="s2-stickers" id="s2-stickers"></div>
+  <div class="s2-inner">
+    <div class="photo-orbit">
+      <div class="orbit-ring"><div class="orbit-dot"></div></div>
+      <div class="photo-glow-ring">
+        <div class="photo-glow-inner">
+          <div class="photo-img-wrap" id="photo-wrap">
+            <img id="photo-img" src="#" alt="foto"
+              onerror="this.style.display='none';document.getElementById('photo-ph').style.display='flex'"/>
+            <div id="photo-ph" class="photo-placeholder-inner" style="display:none">
+              <span>📸</span><span>GANTI FOTO!</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="s2-name" id="s2-name">Clara Maisie Wanghili 💖</div>
+    <div class="s2-tagline">Hari ini adalah hari yang paling spesial untukmuu! 🌟</div>
+  </div>
+</div>
+
+<div class="scene" id="s3">
+  <div class="s3-inner">
+    <div class="s3-icon">💌</div>
+    <div class="s3-card">
+      <div class="s3-label">Pesan Untuk my Quenn</div>
+      <div class="s3-text" id="typewriter-text"></div>
+      <div class="s3-sig">— Kaliss❤️</div>
+    </div>
+  </div>
+</div>
+
+<div class="scene" id="s4">
+  <div class="s4-title">Doa Terbaik Untukmu 🌠</div>
+  <div class="wishes-grid" id="wishes-grid"></div>
+</div>
+
+<div class="scene" id="s5">
+  <div class="s5-inner">
+    <span class="s5-emoji-big">🎆</span>
+    <div class="s5-title" id="s5-title">Selamat Ulang<br>Tahun, Claraa! 🥳</div>
+    <div class="s5-sub">Semoga semua impianmu<br>terwujud satu per satu 💫</div>
+    <button class="s5-btn" onclick="replayAll()">🔁 Putar Ulang</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ════════════════════════════════════════════════════════════════
+   KONFIGURASI
+════════════════════════════════════════════════════════════════ */
+const NAMA      = "Clara Maisie Wanghili";
+const PENGIRIM  = "Kaliss";
+const FOTO      = "Clara.jpg";
+
+const CFG = {
+  nama     : NAMA,        /* FIX: was undefined variable `Claraa`   */
+  foto     : FOTO,        /* FIX: was bare `Clara.jpg` (syntax error) */
+  pengirim : PENGIRIM,    /* FIX: was undefined variable `Kaliss`   */
+
+  pesan  : `Semoga di hari yang istimewa ini,\nClara selalu dikelilingi kebahagiaan\ndan orang-orang yang menyayangimu.\nJadilah Clara yang aku kenal sekarang dan sampai kapanpun juga.\nSeperti baik kepada semua orang dan juga aku,\nperhatiannya juga perhatian banget,\nsuka negur kalo ada yang salah,\nrendah hati dan suka menolong.\nPokoknya yang terbaik deh untukmuu di hari spesial ini.\nAku harap kita berdua bisa saling support satu sama lain.\n\nTetap semangat, tetap bersinar, dan tetap menjadi Clara yang aku kenall💕!\nGBU! ✨`,
+
+  wishes : [
+    { emoji:"❤️",  text:"Kesehatan & kebahagiaan selalu" },
+    { emoji:"🎓",  text:"Sukses di segala bidang" },
+    { emoji:"💰",  text:"Rezeki yang berlimpah" },
+    { emoji:"🌸",  text:"Dikelilingi orang baik" },
+    { emoji:"✈️",  text:"Impian tercapai semua" },
+    { emoji:"😊",  text:"Senyum tiada henti" },
+  ],
+
+  stickers:["🎈","🎂","🎁","🎊","⭐","💕","🌸","🦋","🍰","✨","🥳","💫","🎀","🌟"],
+  confettiColors:["#ff6b9d","#ffd700","#a78bfa","#67e8f9","#86efac","#fda4af","#fb923c","#c084fc"],
+};
+
+/* ── terapkan config ke DOM ── */
+document.getElementById("s2-name").textContent  = "Clara Maisie Wanghili 💖";                          /* FIX: was `Clara` */
+document.getElementById("s5-title").innerHTML   = "Selamat Ulang<br>Tahun, Claraa! 🥳"; /* FIX: was `Claraa` */
+document.querySelector(".s3-sig").textContent    = `— dari ${PENGIRIM} ❤️`;               /* FIX: was `Kaliss` */
+if(FOTO){ document.getElementById("photo-img").src = FOTO; }                              /* FIX: was bare `Clara.jpg` */
+
+/* ════════════════════════════════════════════════════════════════
+   SCENE MANAGER
+════════════════════════════════════════════════════════════════ */
+const SCENES = ["s1","s2","s3","s4","s5"];
+let cur = 0;
+let typewriterRunning = false;
+
+const progBar = document.getElementById("progress-bar");
+SCENES.forEach(()=>{
+  const seg = document.createElement("div");
+  seg.className = "prog-seg";
+  const fill = document.createElement("div");
+  fill.className = "prog-fill";
+  seg.appendChild(fill);
+  progBar.appendChild(seg);
+});
+
+function getSegs(){ return progBar.querySelectorAll(".prog-fill"); }
+
+function showScene(idx, skipTransition=false){
+  SCENES.forEach((id,i)=>{
+    const el = document.getElementById(id);
+    el.classList.remove("active","animate");
+  });
+
+  const el = document.getElementById(SCENES[idx]);
+  el.classList.add("active");
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{ el.classList.add("animate"); });
+  });
+
+  const segs = getSegs();
+  segs.forEach((s,i)=>{
+    if(i < idx)      { s.style.width="100%"; s.classList.add("done"); }
+    else if(i===idx) { s.classList.remove("done"); s.style.width="0%"; }
+    else             { s.style.width="0%"; s.classList.remove("done"); }
+  });
+
+  onSceneEnter(idx);
+  cur = idx;
+  updateHint();
+}
+
+function onSceneEnter(idx){
+  if(idx===0) startRain();
+  if(idx===1) spawnS2Stickers();
+  if(idx===2) startTypewriter();
+  if(idx===3) populateWishes();
+  if(idx===4) bigFireworks();
+}
+
+function nextScene(e){
+  spawnRipple(e);
+  if(cur===2 && typewriterRunning){ skipTypewriter(); return; }
+  if(cur < SCENES.length-1){ showScene(cur+1); }
+}
+
+function updateHint(){
+  const hint = document.getElementById("hint");
+  hint.textContent = cur < SCENES.length-1 ? "✨ TAP UNTUK LANJUT ✨" : "🎉 Selesai! Tekan replay 🎉";
+}
+
+document.body.addEventListener("click", nextScene);
+document.body.addEventListener("keydown", e=>{
+  if(e.code==="Space"||e.code==="ArrowRight") nextScene(e);
+});
+
+function spawnRipple(e){
+  const r = document.createElement("div");
+  r.className = "ripple";
+  const size = 80;
+  const x = (e.clientX||window.innerWidth/2) - size/2;
+  const y = (e.clientY||window.innerHeight/2) - size/2;
+  r.style.cssText = `left:${x}px;top:${y}px;width:${size}px;height:${size}px`;
+  document.body.appendChild(r);
+  setTimeout(()=>r.remove(), 500);
+}
+
+function replayAll(){
+  showScene(0);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   SCENE 1 — EMOJI RAIN
+════════════════════════════════════════════════════════════════ */
+let rainInterval;
+function startRain(){
+  clearInterval(rainInterval);
+  const cont = document.getElementById("rain-container");
+  cont.innerHTML = "";
+  rainInterval = setInterval(()=>{
+    const el = document.createElement("div");
+    el.className = "rain-drop";
+    const e = CFG.stickers[Math.floor(Math.random()*CFG.stickers.length)];
+    el.textContent = e;
+    el.style.left  = Math.random()*95 + "vw";
+    const dur = 4+Math.random()*5;
+    el.style.animationDuration = dur+"s";
+    el.style.fontSize = (1.2+Math.random()*1.4)+"rem";
+    cont.appendChild(el);
+    setTimeout(()=>el.remove(), dur*1000+500);
+  },400);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   SCENE 2 — FLOATING STICKERS
+════════════════════════════════════════════════════════════════ */
+function spawnS2Stickers(){
+  const cont = document.getElementById("s2-stickers");
+  cont.innerHTML = "";
+  const positions = [
+    [8,10],[85,15],[5,70],[88,65],[45,5],[15,45],[80,40],[50,82]
+  ];
+  positions.forEach(([lp,tp],i)=>{
+    const el = document.createElement("div");
+    el.className = "s2-stk";
+    el.textContent = CFG.stickers[i % CFG.stickers.length];
+    el.style.left = lp+"%";
+    el.style.top  = tp+"%";
+    el.style.animationDuration = (1.8+Math.random()*1.5)+"s";
+    el.style.animationDelay   = (Math.random()*0.8)+"s";
+    cont.appendChild(el);
+  });
+}
+
+/* ════════════════════════════════════════════════════════════════
+   SCENE 3 — TYPEWRITER
+════════════════════════════════════════════════════════════════ */
+let typeTimer;
+let typeChars;
+let typeIdx;
+const twEl = document.getElementById("typewriter-text");
+
+function startTypewriter(){
+  clearTimeout(typeTimer);
+  typewriterRunning = true;
+  twEl.innerHTML = "";
+  const cursor = document.createElement("span");
+  cursor.className = "cursor";
+  twEl.appendChild(cursor);
+
+  typeChars = [...CFG.pesan];
+  typeIdx   = 0;
+
+  function tick(){
+    if(typeIdx >= typeChars.length){ typewriterRunning=false; return; }
+    cursor.insertAdjacentText("beforebegin", typeChars[typeIdx]);
+    typeIdx++;
+    const delay = typeChars[typeIdx-1]==="\n" ? 350 : 28+Math.random()*40;
+    typeTimer = setTimeout(tick, delay);
+  }
+  setTimeout(tick, 400);
+}
+
+function skipTypewriter(){
+  clearTimeout(typeTimer);
+  typewriterRunning = false;
+  twEl.innerHTML = CFG.pesan.replace(/\n/g,"<br>");
+}
+
+/* ════════════════════════════════════════════════════════════════
+   SCENE 4 — WISH CARDS
+════════════════════════════════════════════════════════════════ */
+function populateWishes(){
+  const grid = document.getElementById("wishes-grid");
+  grid.innerHTML = "";
+  CFG.wishes.forEach((w,i)=>{
+    const card = document.createElement("div");
+    card.className = "wish-card";
+    card.innerHTML = `<div class="wish-emoji">${w.emoji}</div><div class="wish-text">${w.text}</div>`;
+    grid.appendChild(card);
+    setTimeout(()=>card.classList.add("show"), 150 + i*120);
+  });
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CANVAS — BACKGROUND PARTICLES
+════════════════════════════════════════════════════════════════ */
+const bgCvs = document.getElementById("bg-canvas");
+const bgCtx = bgCvs.getContext("2d");
+let stars = [];
+
+function resizeCvs(){
+  bgCvs.width = fxCvs.width = window.innerWidth;
+  bgCvs.height= fxCvs.height= window.innerHeight;
+}
+window.addEventListener("resize",resizeCvs);
+resizeCvs();
+
+class Star{
+  constructor(){this.reset()}
+  reset(){
+    this.x  = Math.random()*bgCvs.width;
+    this.y  = Math.random()*bgCvs.height;
+    this.r  = Math.random()*1.5+0.3;
+    this.a  = Math.random();
+    this.da = (Math.random()*0.008+0.003)*(Math.random()<0.5?1:-1);
+    this.dx = (Math.random()-0.5)*0.15;
+    this.dy = (Math.random()-0.5)*0.15;
+  }
+  update(){
+    this.x+=this.dx; this.y+=this.dy;
+    this.a+=this.da;
+    if(this.a<0||this.a>1) this.da*=-1;
+    if(this.x<0||this.x>bgCvs.width||this.y<0||this.y>bgCvs.height) this.reset();
+  }
+  draw(){
+    bgCtx.beginPath();
+    bgCtx.arc(this.x,this.y,this.r,0,Math.PI*2);
+    bgCtx.fillStyle=`rgba(255,255,255,${this.a})`;
+    bgCtx.fill();
+  }
+}
+for(let i=0;i<140;i++) stars.push(new Star());
+
+function animBg(){
+  bgCtx.clearRect(0,0,bgCvs.width,bgCvs.height);
+  stars.forEach(s=>{s.update();s.draw();});
+  requestAnimationFrame(animBg);
+}
+animBg();
+
+/* ════════════════════════════════════════════════════════════════
+   CANVAS — FIREWORKS & CONFETTI
+════════════════════════════════════════════════════════════════ */
+const fxCvs = document.getElementById("fx-canvas");
+const fxCtx = fxCvs.getContext("2d");
+let particles = [];
+
+class Confetti{
+  constructor(burst=false,bx,by){
+    this.burst=burst;
+    this.bx=bx||fxCvs.width*0.5;
+    this.by=by||fxCvs.height*0.4;
+    this.reset();
+  }
+  reset(){
+    if(this.burst){
+      this.x=this.bx+(Math.random()-0.5)*40;
+      this.y=this.by+(Math.random()-0.5)*40;
+      const angle=Math.random()*Math.PI*2;
+      const speed=Math.random()*14+4;
+      this.vx=Math.cos(angle)*speed;
+      this.vy=Math.sin(angle)*speed;
+      this.life=1;
+    } else {
+      this.x=Math.random()*fxCvs.width;
+      this.y=-20;
+      this.vx=(Math.random()-0.5)*1.5;
+      this.vy=Math.random()*2+0.8;
+      this.life=1;
+    }
+    this.size=Math.random()*7+3;
+    this.color=CFG.confettiColors[Math.floor(Math.random()*CFG.confettiColors.length)];
+    this.angle=Math.random()*360;
+    this.spin=(Math.random()-0.5)*10;
+    this.shape=Math.random()<0.5?"rect":"circle";
+    this.gravity=this.burst?0.25:0.08;
+  }
+  update(){
+    this.vx*=0.99;
+    this.vy+=this.gravity;
+    this.x+=this.vx; this.y+=this.vy;
+    this.angle+=this.spin;
+    if(this.burst){
+      this.life-=0.014;
+      if(this.life<=0) this.dead=true;
+    } else {
+      if(this.y>fxCvs.height+20){ this.y=-20; this.x=Math.random()*fxCvs.width; }
+    }
+  }
+  draw(){
+    fxCtx.save();
+    fxCtx.translate(this.x,this.y);
+    fxCtx.rotate(this.angle*Math.PI/180);
+    fxCtx.globalAlpha=this.burst?Math.max(0,this.life):0.8;
+    fxCtx.fillStyle=this.color;
+    if(this.shape==="rect"){
+      fxCtx.fillRect(-this.size/2,-this.size/4,this.size,this.size/2);
+    } else {
+      fxCtx.beginPath();
+      fxCtx.arc(0,0,this.size/2,0,Math.PI*2);
+      fxCtx.fill();
+    }
+    fxCtx.restore();
+  }
+}
+
+for(let i=0;i<50;i++){
+  const p=new Confetti(false);
+  p.y=Math.random()*fxCvs.height;
+  particles.push(p);
+}
+
+function animFx(){
+  fxCtx.clearRect(0,0,fxCvs.width,fxCvs.height);
+  particles=particles.filter(p=>!p.dead);
+  particles.forEach(p=>{p.update();p.draw();});
+  requestAnimationFrame(animFx);
+}
+animFx();
+
+function bigFireworks(){
+  const points=[
+    [0.2,0.3],[0.5,0.2],[0.8,0.3],[0.35,0.5],[0.65,0.5]
+  ];
+  points.forEach(([rx,ry],i)=>{
+    setTimeout(()=>{
+      const bx=fxCvs.width*rx, by=fxCvs.height*ry;
+      for(let j=0;j<60;j++) particles.push(new Confetti(true,bx,by));
+    },i*350);
+  });
+}
+
+/* ════════════════════════════════════════════════════════════════
+   TOAST
+════════════════════════════════════════════════════════════════ */
+let toastT;
+function showToast(msg){
+  const t=document.getElementById("toast");
+  t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastT);
+  toastT=setTimeout(()=>t.classList.remove("show"),2500);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   INIT
+════════════════════════════════════════════════════════════════ */
+showScene(0);
+</script>
+</body>
+</html>
